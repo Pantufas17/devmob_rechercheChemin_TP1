@@ -1,1 +1,3 @@
-# devmob_rechercheChemin_TP1
+# Projet 1 — Recherche de chemin
+
+Nuno Amaro M53-2
