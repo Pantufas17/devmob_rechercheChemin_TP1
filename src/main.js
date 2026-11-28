@@ -1,5 +1,5 @@
 import './style.css';
-import Automaton from './class/Automaton.js';
+import AutomatonWithPathfinding from './class/AutomatonWithPathfinding.js';
 import AutomatonRenderer2D from './class/AutomatonRenderer2D.js';
 
 const canvas = document.querySelector('#canvas');
@@ -11,7 +11,7 @@ const cols = Math.floor(canvas.clientWidth / cellSize);
 
 //les cellules qui sont vivantes du coup sont libres on pourra passer dessus
 //et cellules mortes font etre comme des murs et on pourra pas passer dessus
-const automaton = new Automaton({
+const automaton = new AutomatonWithPathfinding({
   rows,
   cols,
   birth: [6, 7, 8],
