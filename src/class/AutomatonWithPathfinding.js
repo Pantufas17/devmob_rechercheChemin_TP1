@@ -1,4 +1,4 @@
-import Automaton from './Automaton.js';
+import Automaton from "./Automaton.js";
 
 export default class AutomatonWithPathfinding extends Automaton {
   //retourne les voisins qui sont vivants et donc qui sont des cases libres
@@ -13,7 +13,7 @@ export default class AutomatonWithPathfinding extends Automaton {
 
       const isDiagonal = neighborRow !== row && neighborCol !== col;
 
-      //pour le deplacer en diagonale, il faut que les deux cellules 
+      //pour le deplacer en diagonale, il faut que les deux cellules
       //adjacentes soient vivantes et donc accessibles pour pouvoir se deplacer en diagonale
       if (isDiagonal) {
         const verticalCellIsFree = this.isAlive(neighborRow, col);
@@ -26,5 +26,19 @@ export default class AutomatonWithPathfinding extends Automaton {
     }
 
     return neighbors;
+  }
+
+  //pour creer un tableau de rows et cols
+  //et initialiser toutes les valeurs a false
+  initFlowMap() {
+    this.flowMap = [];
+
+    for (let row = 0; row < this.rows; row++) {
+      this.flowMap[row] = [];
+
+      for (let col = 0; col < this.cols; col++) {
+        this.flowMap[row][col] = false;
+      }
+    }
   }
 }
