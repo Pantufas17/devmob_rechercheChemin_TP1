@@ -41,4 +41,30 @@ export default class AutomatonWithPathfinding extends Automaton {
       }
     }
   }
+
+  flowFieldTo(row, col) {
+    this.initFlowMap();
+
+    const frontier = [];
+    frontier.push({ row, col });
+
+    //mets temporairement la cellule de destination comme etant deja visitée
+    this.flowMap[row][col] = { row, col };
+
+    while (frontier.length > 0) {
+      const cell = frontier.shift();
+
+      this.getWalkableNeighbors(cell).forEach((next) => {
+        if (this.flowMap[next.row][next.col] === false) {
+          frontier.push(next);
+
+          
+          this.flowMap[next.row][next.col] = cell;
+        }
+      });
+    }
+    //on est deja sur la destination
+    //elle n'a pas de prochaine case a rejoindre.
+    this.flowMap[row][col] = false;
+  }
 }
