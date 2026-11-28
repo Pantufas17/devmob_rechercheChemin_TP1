@@ -78,6 +78,38 @@ const renderer = new AutomatonRenderer2D({
   colorDead: "#20242b",
 });
 
-renderer.redraw();
+let destinationCell = null;
 
-circle.draw(ctx);
+function drawScene() {
+  renderer.redraw();
+
+  if (destinationCell !== null) {
+    const destinationPosition = cellToCanvasPosition(destinationCell);
+
+    ctx.fillStyle = '#ffb703';
+    ctx.fillRect(
+      destinationPosition.x - cellSize / 4,
+      destinationPosition.y - cellSize / 4,
+      cellSize / 2,
+      cellSize / 2,
+    );
+  }
+
+  circle.draw(ctx);
+}
+
+canvas.addEventListener('pointerdown', (event) => {
+  const cell = canvasPositionToCell({
+    x: event.offsetX,
+    y: event.offsetY,
+  });
+
+  if (!automaton.matrix.isValidIndex(cell.row, cell.col)) return;
+  if (!automaton.isAlive(cell.row, cell.col)) return;
+
+  destinationCell = cell;
+  automaton.flowFieldTo(cell.row, cell.col);
+  drawScene();
+});
+
+drawScene();
