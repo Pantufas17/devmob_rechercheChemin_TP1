@@ -47,13 +47,24 @@ while (startCell === null) {
   startCell = findFirstFreeCell();
 }
 
+function cellToCanvasPosition({ row, col }) {
+  return new Vector2D({
+    x: col * cellSize + cellSize / 2,
+    y: row * cellSize + cellSize / 2,
+  });
+}
+
+function canvasPositionToCell({ x, y }) {
+  return {
+    row: Math.floor(y / cellSize),
+    col: Math.floor(x / cellSize),
+  };
+}
+
 let circleCell = startCell;
 
 const circle = new Circle({
-  position: new Vector2D({
-    x: startCell.col * cellSize + cellSize / 2,
-    y: startCell.row * cellSize + cellSize / 2,
-  }),
+  position: cellToCanvasPosition(startCell),
   radius: cellSize * 0.35,
   color: '#e63946',
   velocity: new Vector2D(),
