@@ -1,0 +1,1 @@
+//ca va contenir les fonctions utiles pour faires les trucs et calculs
