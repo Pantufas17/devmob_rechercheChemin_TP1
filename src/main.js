@@ -1,9 +1,11 @@
-import './style.css';
-import AutomatonWithPathfinding from './class/AutomatonWithPathfinding.js';
-import AutomatonRenderer2D from './class/AutomatonRenderer2D.js';
+import "./style.css";
+import AutomatonWithPathfinding from "./class/AutomatonWithPathfinding.js";
+import AutomatonRenderer2D from "./class/AutomatonRenderer2D.js";
+import Circle from "./class/Circle.js";
+import Vector2D from "./class/Vector2D.js";
 
-const canvas = document.querySelector('#canvas');
-const ctx = canvas.getContext('2d');
+const canvas = document.querySelector("#canvas");
+const ctx = canvas.getContext("2d");
 
 const cellSize = 10;
 const rows = Math.floor(canvas.clientHeight / cellSize);
@@ -18,19 +20,53 @@ const automaton = new AutomatonWithPathfinding({
   survival: [3, 4, 5, 6, 7, 8],
 });
 
-automaton.randomize(0.55);
+function generateTerrain() {
+  automaton.randomize(0.55);
 
-//construit les formes du terrain avec 8 generations
-for (let generation = 0; generation < 8; generation++) {
-  automaton.applyRule();
+  for (let generation = 0; generation < 8; generation++) {
+    automaton.applyRule();
+  }
 }
+
+function findFirstFreeCell() {
+  let freeCell = null;
+
+  automaton.matrix.forEach((row, col) => {
+    if (freeCell === null && automaton.isAlive(row, col)) {
+      freeCell = { row, col };
+    }
+  });
+
+  return freeCell;
+}
+
+let startCell = null;
+
+while (startCell === null) {
+  generateTerrain();
+  startCell = findFirstFreeCell();
+}
+
+let circleCell = startCell;
+
+const circle = new Circle({
+  position: new Vector2D({
+    x: startCell.col * cellSize + cellSize / 2,
+    y: startCell.row * cellSize + cellSize / 2,
+  }),
+  radius: cellSize * 0.35,
+  color: '#e63946',
+  velocity: new Vector2D(),
+});
 
 const renderer = new AutomatonRenderer2D({
   automaton,
   ctx,
   cellSize,
-  colorAlive: '#e6e6e6',
-  colorDead: '#20242b',
+  colorAlive: "#e6e6e6",
+  colorDead: "#20242b",
 });
 
 renderer.redraw();
+
+circle.draw(ctx);
