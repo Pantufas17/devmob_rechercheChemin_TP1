@@ -1,10 +1,36 @@
 import './style.css';
+import Automaton from './class/Automaton.js';
+import AutomatonRenderer2D from './class/AutomatonRenderer2D.js';
 
 const canvas = document.querySelector('#canvas');
 const ctx = canvas.getContext('2d');
 
-ctx.canvas.width = ctx.canvas.clientWidth;
-ctx.canvas.height = ctx.canvas.clientHeight;
+const cellSize = 10;
+const rows = Math.floor(canvas.clientHeight / cellSize);
+const cols = Math.floor(canvas.clientWidth / cellSize);
 
-ctx.fillStyle = '#20242b';
-ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+//les cellules qui sont vivantes du coup sont libres on pourra passer dessus
+//et cellules mortes font etre comme des murs et on pourra pas passer dessus
+const automaton = new Automaton({
+  rows,
+  cols,
+  birth: [6, 7, 8],
+  survival: [3, 4, 5, 6, 7, 8],
+});
+
+automaton.randomize(0.55);
+
+//construit les formes du terrain avec 8 generations
+for (let generation = 0; generation < 8; generation++) {
+  automaton.applyRule();
+}
+
+const renderer = new AutomatonRenderer2D({
+  automaton,
+  ctx,
+  cellSize,
+  colorAlive: '#e6e6e6',
+  colorDead: '#20242b',
+});
+
+renderer.redraw();
