@@ -10,7 +10,7 @@ const ctx = canvas.getContext("2d");
 const tweens = new Tweens();
 
 const cellSize = 40;
-const circleSpeed = 0.1;
+const circleSpeed = 0.2;
 const rows = Math.floor(canvas.clientHeight / cellSize);
 const cols = Math.floor(canvas.clientWidth / cellSize);
 const startCell = { row: 0, col: 0 };
@@ -99,14 +99,12 @@ function drawScene() {
   }
 
   if (destinationCell !== null) {
-    const destinationPosition = cellToCanvasPosition(destinationCell);
-
-    ctx.fillStyle = destinationIsReachable ? "#ffb703" : "#e63946";
+    ctx.fillStyle = destinationIsReachable ? "#2196f3" : "#e63946";
     ctx.fillRect(
-      destinationPosition.x - cellSize / 4,
-      destinationPosition.y - cellSize / 4,
-      cellSize / 2,
-      cellSize / 2,
+      destinationCell.col * cellSize,
+      destinationCell.row * cellSize,
+      cellSize,
+      cellSize,
     );
   }
 
@@ -185,8 +183,6 @@ canvas.addEventListener("pointerdown", (event) => {
     circleCell = canvasPositionToCell(circle.position);
     circleIsMoving = false;
   }
-
-  
 
   destinationCell = cell;
   automaton.flowFieldTo(cell.row, cell.col);
