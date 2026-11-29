@@ -5,8 +5,8 @@ export default class AutomatonRenderer2D {
     automaton,
     ctx,
     cellSize = 10,
-    colorAlive = '#e6e6e6',
-    colorDead = '#20242b',
+    colorAlive = "#e6e6e6",
+    colorDead = "#20242b",
   }) {
     //references aux donnes a dessiner et au contexte du canvas
     this.automaton = automaton;
@@ -35,13 +35,59 @@ export default class AutomatonRenderer2D {
 
       //une petite parge pour bien separer les cellules
       //et pour que on voit bien la grille et ca donne cette effet de grille
-      this.ctx.fillRect(
-        x + 1,
-        y + 1,
-        this.cellSize - 1,
-        this.cellSize - 1,
-      );
+      this.ctx.fillRect(x + 1, y + 1, this.cellSize - 1, this.cellSize - 1);
     });
+  }
+
+  drawFlowMap(flowMap) {
+    this.ctx.save();
+    this.ctx.strokeStyle = "#0077b6";
+    this.ctx.lineWidth = Math.max(1, this.cellSize * 0.1);
+    this.ctx.lineCap = "round";
+
+    for (let row = 0; row < this.automaton.rows; row++) {
+      for (let col = 0; col < this.automaton.cols; col++) {
+        const nextCell = flowMap[row][col];
+
+        // false signifie qu'il n'y a pas de prochaine cellule à dessiner.
+        if (nextCell === false) continue;
+
+        const directionRow = nextCell.row - row;
+        const directionCol = nextCell.col - col;
+        const directionLength = Math.hypot(directionRow, directionCol);
+        const unitX = directionCol / directionLength;
+        const unitY = directionRow / directionLength;
+
+        const centerX = col * this.cellSize + this.cellSize / 2;
+        const centerY = row * this.cellSize + this.cellSize / 2;
+        const tipX = centerX + unitX * this.cellSize * 0.35;
+        const tipY = centerY + unitY * this.cellSize * 0.35;
+        const baseX = tipX - unitX * this.cellSize * 0.18;
+        const baseY = tipY - unitY * this.cellSize * 0.18;
+        const perpendicularX = -unitY;
+        const perpendicularY = unitX;
+        const headWidth = this.cellSize * 0.13;
+
+        this.ctx.beginPath();
+        this.ctx.moveTo(
+          centerX - unitX * this.cellSize * 0.1,
+          centerY - unitY * this.cellSize * 0.1,
+        );
+        this.ctx.lineTo(tipX, tipY);
+        this.ctx.moveTo(
+          baseX + perpendicularX * headWidth,
+          baseY + perpendicularY * headWidth,
+        );
+        this.ctx.lineTo(tipX, tipY);
+        this.ctx.lineTo(
+          baseX - perpendicularX * headWidth,
+          baseY - perpendicularY * headWidth,
+        );
+        this.ctx.stroke();
+      }
+    }
+
+    this.ctx.restore();
   }
 
   //pour redessiner la grille

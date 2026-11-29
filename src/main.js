@@ -87,6 +87,9 @@ let circleIsMoving = false;
 
 function drawScene() {
   renderer.redraw();
+  if (destinationCell !== null && destinationIsReachable) {
+    renderer.drawFlowMap(automaton.flowMap);
+  }
 
   if (destinationCell !== null) {
     const destinationPosition = cellToCanvasPosition(destinationCell);
