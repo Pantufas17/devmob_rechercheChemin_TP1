@@ -9,7 +9,7 @@ const canvas = document.querySelector("#canvas");
 const ctx = canvas.getContext("2d");
 const tweens = new Tweens();
 
-const cellSize = 10;
+const cellSize = 40;
 const circleSpeed = 0.1;
 const rows = Math.floor(canvas.clientHeight / cellSize);
 const cols = Math.floor(canvas.clientWidth / cellSize);
