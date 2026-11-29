@@ -179,7 +179,7 @@ canvas.addEventListener("pointerdown", (event) => {
       activeCircleTween = null;
     }
 
-    // Reprend le parcours depuis la cellule sous le cercle à cet instant.
+    //reprend le parcours depuis la cellule sous le cercle à cet instant
     circleCell = canvasPositionToCell(circle.position);
     circleIsMoving = false;
   }
