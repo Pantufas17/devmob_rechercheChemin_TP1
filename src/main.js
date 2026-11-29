@@ -13,6 +13,8 @@ const cellSize = 40;
 const circleSpeed = 0.1;
 const rows = Math.floor(canvas.clientHeight / cellSize);
 const cols = Math.floor(canvas.clientWidth / cellSize);
+const startCell = { row: 0, col: 0 };
+const bottomRightCell = { row: rows - 1, col: cols - 1 };
 
 //les cellules qui sont vivantes du coup sont libres on pourra passer dessus
 //et cellules mortes font etre comme des murs et on pourra pas passer dessus
@@ -31,24 +33,32 @@ function generateTerrain() {
   }
 }
 
-function findFirstFreeCell() {
-  let freeCell = null;
 
-  automaton.matrix.forEach((row, col) => {
-    if (freeCell === null && automaton.isAlive(row, col)) {
-      freeCell = { row, col };
-    }
-  });
+let pathBetweenCornersExists = false;
 
-  return freeCell;
-}
-
-let startCell = null;
-
-while (startCell === null) {
+while (!pathBetweenCornersExists) {
   generateTerrain();
-  startCell = findFirstFreeCell();
+
+  const startIsFree = automaton.isAlive(startCell.row, startCell.col);
+  const destinationIsFree = automaton.isAlive(
+    bottomRightCell.row,
+    bottomRightCell.col,
+  );
+
+  if (!startIsFree || !destinationIsFree) continue;
+
+  automaton.flowFieldTo(bottomRightCell.row, bottomRightCell.col);
+
+  const sameCell =
+    startCell.row === bottomRightCell.row &&
+    startCell.col === bottomRightCell.col;
+
+  pathBetweenCornersExists =
+    sameCell ||
+    automaton.flowMap[startCell.row][startCell.col] !== false;
 }
+
+
 
 function cellToCanvasPosition({ row, col }) {
   return new Vector2D({
@@ -81,7 +91,7 @@ const renderer = new AutomatonRenderer2D({
   colorDead: "#20242b",
 });
 
-let destinationCell = null;
+let destinationCell = bottomRightCell;
 let destinationIsReachable = true;
 let circleIsMoving = false;
 
