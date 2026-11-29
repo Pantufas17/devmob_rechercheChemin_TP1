@@ -33,7 +33,6 @@ function generateTerrain() {
   }
 }
 
-
 let pathBetweenCornersExists = false;
 
 while (!pathBetweenCornersExists) {
@@ -54,11 +53,8 @@ while (!pathBetweenCornersExists) {
     startCell.col === bottomRightCell.col;
 
   pathBetweenCornersExists =
-    sameCell ||
-    automaton.flowMap[startCell.row][startCell.col] !== false;
+    sameCell || automaton.flowMap[startCell.row][startCell.col] !== false;
 }
-
-
 
 function cellToCanvasPosition({ row, col }) {
   return new Vector2D({
@@ -94,6 +90,7 @@ const renderer = new AutomatonRenderer2D({
 let destinationCell = bottomRightCell;
 let destinationIsReachable = true;
 let circleIsMoving = false;
+let activeCircleTween = null;
 
 function drawScene() {
   renderer.redraw();
@@ -116,23 +113,22 @@ function drawScene() {
   circle.draw(ctx);
 }
 
-function moveCircleAlongFlow() {
-  const nextCell = automaton.flowMap[circleCell.row][circleCell.col];
-
-  if (nextCell === false) {
-    circleIsMoving = false;
-    return;
-  }
-
+function animateCircleToCell(targetCell, onComplete) {
   const startPosition = circle.position.clone();
-  const endPosition = cellToCanvasPosition(nextCell);
+  const endPosition = cellToCanvasPosition(targetCell);
 
   const distance = Math.hypot(
     endPosition.x - startPosition.x,
     endPosition.y - startPosition.y,
   );
 
-  tweens.create({
+  if (distance === 0) {
+    circleCell = targetCell;
+    onComplete();
+    return;
+  }
+
+  activeCircleTween = tweens.create({
     from: 0,
     to: 1,
     dur: distance / circleSpeed,
@@ -141,15 +137,36 @@ function moveCircleAlongFlow() {
       circle.position = startPosition.clone().lerp(endPosition, progress);
     },
     onComplete: () => {
-      circleCell = nextCell;
-      moveCircleAlongFlow();
+      circleCell = targetCell;
+      activeCircleTween = null;
+      onComplete();
     },
   });
 }
 
-canvas.addEventListener("pointerdown", (event) => {
-  if (circleIsMoving) return;
+function moveCircleAlongFlow() {
+  const nextCell = automaton.flowMap[circleCell.row][circleCell.col];
 
+  if (nextCell === false) {
+    const isAtDestination =
+      circleCell.row === destinationCell.row &&
+      circleCell.col === destinationCell.col;
+
+    if (isAtDestination) {
+      animateCircleToCell(destinationCell, () => {
+        circleIsMoving = false;
+      });
+    } else {
+      circleIsMoving = false;
+    }
+
+    return;
+  }
+
+  animateCircleToCell(nextCell, moveCircleAlongFlow);
+}
+
+canvas.addEventListener("pointerdown", (event) => {
   const cell = canvasPositionToCell({
     x: event.offsetX,
     y: event.offsetY,
@@ -157,6 +174,19 @@ canvas.addEventListener("pointerdown", (event) => {
 
   if (!automaton.matrix.isValidIndex(cell.row, cell.col)) return;
   if (!automaton.isAlive(cell.row, cell.col)) return;
+
+  if (circleIsMoving) {
+    if (activeCircleTween !== null) {
+      tweens.delete(activeCircleTween);
+      activeCircleTween = null;
+    }
+
+    // Reprend le parcours depuis la cellule sous le cercle à cet instant.
+    circleCell = canvasPositionToCell(circle.position);
+    circleIsMoving = false;
+  }
+
+  
 
   destinationCell = cell;
   automaton.flowFieldTo(cell.row, cell.col);
@@ -166,6 +196,8 @@ canvas.addEventListener("pointerdown", (event) => {
 
   if (isCurrentCell) {
     destinationIsReachable = true;
+    circleIsMoving = true;
+    moveCircleAlongFlow();
     return;
   }
 
