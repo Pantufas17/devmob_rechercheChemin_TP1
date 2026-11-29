@@ -10,6 +10,7 @@ const ctx = canvas.getContext("2d");
 const tweens = new Tweens();
 
 const cellSize = 10;
+const circleSpeed = 0.1;
 const rows = Math.floor(canvas.clientHeight / cellSize);
 const cols = Math.floor(canvas.clientWidth / cellSize);
 
@@ -81,6 +82,8 @@ const renderer = new AutomatonRenderer2D({
 });
 
 let destinationCell = null;
+let destinationIsReachable = true;
+let circleIsMoving = false;
 
 function drawScene() {
   renderer.redraw();
@@ -88,7 +91,7 @@ function drawScene() {
   if (destinationCell !== null) {
     const destinationPosition = cellToCanvasPosition(destinationCell);
 
-    ctx.fillStyle = "#ffb703";
+    ctx.fillStyle = destinationIsReachable ? "#ffb703" : "#e63946";
     ctx.fillRect(
       destinationPosition.x - cellSize / 4,
       destinationPosition.y - cellSize / 4,
@@ -100,7 +103,40 @@ function drawScene() {
   circle.draw(ctx);
 }
 
+function moveCircleAlongFlow() {
+  const nextCell = automaton.flowMap[circleCell.row][circleCell.col];
+
+  if (nextCell === false) {
+    circleIsMoving = false;
+    return;
+  }
+
+  const startPosition = circle.position.clone();
+  const endPosition = cellToCanvasPosition(nextCell);
+
+  const distance = Math.hypot(
+    endPosition.x - startPosition.x,
+    endPosition.y - startPosition.y,
+  );
+
+  tweens.create({
+    from: 0,
+    to: 1,
+    dur: distance / circleSpeed,
+    ease: "linear",
+    animate: (progress) => {
+      circle.position = startPosition.clone().lerp(endPosition, progress);
+    },
+    onComplete: () => {
+      circleCell = nextCell;
+      moveCircleAlongFlow();
+    },
+  });
+}
+
 canvas.addEventListener("pointerdown", (event) => {
+  if (circleIsMoving) return;
+
   const cell = canvasPositionToCell({
     x: event.offsetX,
     y: event.offsetY,
@@ -111,6 +147,23 @@ canvas.addEventListener("pointerdown", (event) => {
 
   destinationCell = cell;
   automaton.flowFieldTo(cell.row, cell.col);
+
+  const isCurrentCell =
+    cell.row === circleCell.row && cell.col === circleCell.col;
+
+  if (isCurrentCell) {
+    destinationIsReachable = true;
+    return;
+  }
+
+  if (automaton.flowMap[circleCell.row][circleCell.col] === false) {
+    destinationIsReachable = false;
+    return;
+  }
+
+  destinationIsReachable = true;
+  circleIsMoving = true;
+  moveCircleAlongFlow();
 });
 
 MainLoop.setSimulationTimestep(1000 / 60);
