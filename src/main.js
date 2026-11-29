@@ -3,9 +3,11 @@ import AutomatonWithPathfinding from "./class/AutomatonWithPathfinding.js";
 import AutomatonRenderer2D from "./class/AutomatonRenderer2D.js";
 import Circle from "./class/Circle.js";
 import Vector2D from "./class/Vector2D.js";
+import Tweens from "./class/Tweens.js";
 
 const canvas = document.querySelector("#canvas");
 const ctx = canvas.getContext("2d");
+const tweens = new Tweens();
 
 const cellSize = 10;
 const rows = Math.floor(canvas.clientHeight / cellSize);
@@ -66,7 +68,7 @@ let circleCell = startCell;
 const circle = new Circle({
   position: cellToCanvasPosition(startCell),
   radius: cellSize * 0.35,
-  color: '#e63946',
+  color: "#e63946",
   velocity: new Vector2D(),
 });
 
@@ -86,7 +88,7 @@ function drawScene() {
   if (destinationCell !== null) {
     const destinationPosition = cellToCanvasPosition(destinationCell);
 
-    ctx.fillStyle = '#ffb703';
+    ctx.fillStyle = "#ffb703";
     ctx.fillRect(
       destinationPosition.x - cellSize / 4,
       destinationPosition.y - cellSize / 4,
@@ -98,7 +100,7 @@ function drawScene() {
   circle.draw(ctx);
 }
 
-canvas.addEventListener('pointerdown', (event) => {
+canvas.addEventListener("pointerdown", (event) => {
   const cell = canvasPositionToCell({
     x: event.offsetX,
     y: event.offsetY,
@@ -109,7 +111,9 @@ canvas.addEventListener('pointerdown', (event) => {
 
   destinationCell = cell;
   automaton.flowFieldTo(cell.row, cell.col);
-  drawScene();
 });
 
-drawScene();
+MainLoop.setSimulationTimestep(1000 / 60);
+MainLoop.setUpdate((dt) => tweens.update(dt))
+  .setDraw(drawScene)
+  .start();
