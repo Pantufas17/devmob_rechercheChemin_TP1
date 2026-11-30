@@ -1,6 +1,6 @@
 # Projet 1 — Recherche de chemin
 
-**Auteur :** Nuno Amaro — M53-2
+**Nom :** Nuno Amaro — M53-2
 
 ## Description
 
@@ -38,11 +38,11 @@ npm run build
 - Les flèches représentent le flot et indiquent les directions du chemin calculé.
 - Une destination accessible est bleue; une destination inaccessible est rouge.
 
-## Technologies principales
+<!-- ## Technologies principales
 
 - JavaScript (modules ES)
 - Canvas 2D
 - Vite
 - Automate cellulaire
 - Parcours en largeur (BFS)
-- Tweens et interpolation linéaire (`lerp`)
+- Tweens et interpolation linéaire (`lerp`) -->
