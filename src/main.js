@@ -164,6 +164,52 @@ function moveCircleAlongFlow() {
   animateCircleToCell(nextCell, moveCircleAlongFlow);
 }
 
+//fonction pour changer etat au clique de cellule vivante en morte
+//pour faire cet effet de mur et recalculer le nouveau flot
+function handleWallEdit(cell) {
+  if (!automaton.isAlive(cell.row, cell.col)) return;
+
+  const circlePositionCell = canvasPositionToCell(circle.position);
+  const isCircleCell =
+    cell.row === circlePositionCell.row && cell.col === circlePositionCell.col;
+  const isDestinationCell =
+    cell.row === destinationCell.row && cell.col === destinationCell.col;
+
+  // On protège la cellule du cercle et sa destination.
+  if (isCircleCell || isDestinationCell) return;
+
+  const wasCircleMoving = circleIsMoving;
+
+  if (wasCircleMoving) {
+    if (activeCircleTween !== null) {
+      tweens.delete(activeCircleTween);
+      activeCircleTween = null;
+    }
+
+    circleCell = circlePositionCell;
+    circleIsMoving = false;
+  }
+
+  // La cellule était vivante : elle devient un mur.
+  automaton.switchState(cell.row, cell.col);
+
+  // Le flot doit être recalculé en tenant compte du nouveau mur.
+  automaton.flowFieldTo(destinationCell.row, destinationCell.col);
+
+  const isCircleAtDestination =
+    circleCell.row === destinationCell.row &&
+    circleCell.col === destinationCell.col;
+
+  destinationIsReachable =
+    isCircleAtDestination ||
+    automaton.flowMap[circleCell.row][circleCell.col] !== false;
+
+  if (wasCircleMoving && destinationIsReachable) {
+    circleIsMoving = true;
+    moveCircleAlongFlow();
+  }
+}
+
 canvas.addEventListener("pointerdown", (event) => {
   const cell = canvasPositionToCell({
     x: event.offsetX,
@@ -171,6 +217,10 @@ canvas.addEventListener("pointerdown", (event) => {
   });
 
   if (!automaton.matrix.isValidIndex(cell.row, cell.col)) return;
+  if (event.ctrlKey && event.button === 0) {
+    handleWallEdit(cell);
+    return;
+  }
   if (!automaton.isAlive(cell.row, cell.col)) return;
 
   if (circleIsMoving) {

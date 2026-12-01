@@ -35,6 +35,7 @@ npm run build
 - Le cercle commence dans la cellule en haut à gauche.
 - La destination initiale se trouve dans la cellule en bas à droite.
 - Cliquer ou toucher une cellule libre pour choisir une destination.
+- Crtl + clique gauche pour créer un mur (transforme cellule vivante en morte)
 - Les flèches représentent le flot et indiquent les directions du chemin calculé.
 - Une destination accessible est bleue; une destination inaccessible est rouge.
 
