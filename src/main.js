@@ -257,6 +257,22 @@ canvas.addEventListener("pointerdown", (event) => {
   moveCircleAlongFlow();
 });
 
+
+//personalisation qunad clic R ca refresh le terrain
+window.addEventListener("keydown", (event) => {
+  if (
+    event.repeat ||
+    event.ctrlKey ||
+    event.altKey ||
+    event.metaKey ||
+    event.key.toLowerCase() !== "r"
+  ) {
+    return;
+  }
+
+  window.location.reload();
+});
+
 MainLoop.setSimulationTimestep(1000 / 60);
 MainLoop.setUpdate((dt) => tweens.update(dt))
   .setDraw(drawScene)
