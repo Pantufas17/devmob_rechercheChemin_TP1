@@ -217,22 +217,15 @@ canvas.addEventListener("pointerdown", (event) => {
   });
 
   if (!automaton.matrix.isValidIndex(cell.row, cell.col)) return;
+
   if (event.ctrlKey && event.button === 0) {
     handleWallEdit(cell);
     return;
   }
+
+  if (circleIsMoving) return;
   if (!automaton.isAlive(cell.row, cell.col)) return;
 
-  if (circleIsMoving) {
-    if (activeCircleTween !== null) {
-      tweens.delete(activeCircleTween);
-      activeCircleTween = null;
-    }
-
-    //reprend le parcours depuis la cellule sous le cercle à cet instant
-    circleCell = canvasPositionToCell(circle.position);
-    circleIsMoving = false;
-  }
 
   destinationCell = cell;
   automaton.flowFieldTo(cell.row, cell.col);
@@ -256,7 +249,6 @@ canvas.addEventListener("pointerdown", (event) => {
   circleIsMoving = true;
   moveCircleAlongFlow();
 });
-
 
 //personalisation qunad clic R ca refresh le terrain
 window.addEventListener("keydown", (event) => {

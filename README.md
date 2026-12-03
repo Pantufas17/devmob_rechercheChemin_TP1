@@ -33,12 +33,13 @@ npm run build
 ## Utilisation
 
 - Le cercle commence dans la cellule en haut à gauche;
-- La destination initiale se trouve dans la cellule en bas à droite;
-- Cliquer ou toucher une cellule libre pour choisir une destination;
-- Crtl + clique gauche pour créer un mur (transforme cellule vivante en morte)
-- Clique sur la touche R pour refresh un nouveau terrain;
-- Les flèches représentent le flot et indiquent les directions du chemin calculé;
-- Une destination accessible est bleue; une destination inaccessible est rouge.
+- la destination initiale se trouve dans la cellule en bas à droite;
+- cliquer ou toucher une cellule libre pour choisir une destination. Les demandes de changement de destination sont ignorées pendant le déplacement du cercle;
+- maintenir Ctrl et cliquer avec le bouton gauche sur une cellule vivante pour la transformer en mur. La cellule du cercle et la destination ne peuvent pas être modifiées;
+- si un mur est ajouté pendant le trajet, le chemin est recalculé; si la destination devient inaccessible, le cercle s’arrête;
+- appuyer sur R pour générer un nouveau terrain;
+- les flèches représentent le flot et indiquent les directions du chemin calculé;
+- une destination accessible est bleue; une destination inaccessible est rouge.
 
 <!-- ## Technologies principales
 
