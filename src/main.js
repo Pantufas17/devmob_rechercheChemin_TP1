@@ -5,9 +5,11 @@ import Vector2D from "./class/Vector2D.js";
 import Tweens from "./class/Tweens.js";
 import createPlayableTerrain from "./createPlayableTerrain.js";
 import CirclePathAnimator from "./class/CirclePathAnimator.js";
+import SirenEffect from "./class/SirenEffect.js";
 
 const canvas = document.querySelector("#canvas");
 const ctx = canvas.getContext("2d");
+const sirenEffect = new SirenEffect(ctx);
 const tweens = new Tweens();
 
 const cellSize = 40;
@@ -87,7 +89,10 @@ function drawScene() {
     ctx.restore();
   }
 
+  
   circle.draw(ctx);
+  sirenEffect.draw();
+  
 }
 
 function handleWallEdit(cell) {
@@ -179,6 +184,9 @@ window.addEventListener("keydown", (event) => {
 });
 
 MainLoop.setSimulationTimestep(1000 / 60);
-MainLoop.setUpdate((dt) => tweens.update(dt))
+MainLoop.setUpdate((dt) => {
+  tweens.update(dt);
+  sirenEffect.update(dt, circleAnimator.isMoving);
+})
   .setDraw(drawScene)
   .start();
