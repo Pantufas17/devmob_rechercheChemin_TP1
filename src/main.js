@@ -41,7 +41,7 @@ function canvasPositionToCell({ x, y }) {
 const circle = new Circle({
   position: cellToCanvasPosition(startCell),
   radius: cellSize * 0.35,
-  color: "#e63946",
+  color: "#ffae42",
   velocity: new Vector2D(),
 });
 
@@ -58,8 +58,8 @@ const renderer = new AutomatonRenderer2D({
   automaton,
   ctx,
   cellSize,
-  colorAlive: "#e6e6e6",
-  colorDead: "#20242b",
+  colorAlive: "#6550b8",
+  colorDead: "#25113f",
 });
 
 let destinationCell = bottomRightCell;
@@ -73,7 +73,7 @@ function drawScene() {
   }
 
   if (destinationCell !== null) {
-    ctx.fillStyle = destinationIsReachable ? "#2196f3" : "#e63946";
+    ctx.fillStyle = destinationIsReachable ? "#ff4fd8" : "ff426d";
     ctx.fillRect(
       destinationCell.col * cellSize,
       destinationCell.row * cellSize,

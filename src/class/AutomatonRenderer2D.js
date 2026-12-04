@@ -41,7 +41,7 @@ export default class AutomatonRenderer2D {
 
   drawFlowMap(flowMap) {
     this.ctx.save();
-    this.ctx.strokeStyle = "#0077b6";
+    this.ctx.strokeStyle = "#ff4fd8";
     this.ctx.lineWidth = Math.max(1, this.cellSize * 0.1);
     this.ctx.lineCap = "round";
 
