@@ -4,6 +4,7 @@ import Circle from "./class/Circle.js";
 import Vector2D from "./class/Vector2D.js";
 import Tweens from "./class/Tweens.js";
 import createPlayableTerrain from "./createPlayableTerrain.js";
+import CirclePathAnimator from "./class/CirclePathAnimator.js";
 
 const canvas = document.querySelector("#canvas");
 const ctx = canvas.getContext("2d");
@@ -37,13 +38,20 @@ function canvasPositionToCell({ x, y }) {
   };
 }
 
-let circleCell = startCell;
-
 const circle = new Circle({
   position: cellToCanvasPosition(startCell),
   radius: cellSize * 0.35,
   color: "#e63946",
   velocity: new Vector2D(),
+});
+
+const circleAnimator = new CirclePathAnimator({
+  automaton,
+  circle,
+  tweens,
+  startCell,
+  cellSize,
+  speed: circleSpeed,
 });
 
 const renderer = new AutomatonRenderer2D({
@@ -56,8 +64,7 @@ const renderer = new AutomatonRenderer2D({
 
 let destinationCell = bottomRightCell;
 let destinationIsReachable = true;
-let circleIsMoving = false;
-let activeCircleTween = null;
+
 
 function drawScene() {
   renderer.redraw();
@@ -78,61 +85,6 @@ function drawScene() {
   circle.draw(ctx);
 }
 
-function animateCircleToCell(targetCell, onComplete) {
-  const startPosition = circle.position.clone();
-  const endPosition = cellToCanvasPosition(targetCell);
-
-  const distance = Math.hypot(
-    endPosition.x - startPosition.x,
-    endPosition.y - startPosition.y,
-  );
-
-  if (distance === 0) {
-    circleCell = targetCell;
-    onComplete();
-    return;
-  }
-
-  activeCircleTween = tweens.create({
-    from: 0,
-    to: 1,
-    dur: distance / circleSpeed,
-    ease: "linear",
-    animate: (progress) => {
-      circle.position = startPosition.clone().lerp(endPosition, progress);
-    },
-    onComplete: () => {
-      circleCell = targetCell;
-      activeCircleTween = null;
-      onComplete();
-    },
-  });
-}
-
-function moveCircleAlongFlow() {
-  const nextCell = automaton.flowMap[circleCell.row][circleCell.col];
-
-  if (nextCell === false) {
-    const isAtDestination =
-      circleCell.row === destinationCell.row &&
-      circleCell.col === destinationCell.col;
-
-    if (isAtDestination) {
-      animateCircleToCell(destinationCell, () => {
-        circleIsMoving = false;
-      });
-    } else {
-      circleIsMoving = false;
-    }
-
-    return;
-  }
-
-  animateCircleToCell(nextCell, moveCircleAlongFlow);
-}
-
-//fonction pour changer etat au clique de cellule vivante en morte
-//pour faire cet effet de mur et recalculer le nouveau flot
 function handleWallEdit(cell) {
   if (!automaton.isAlive(cell.row, cell.col)) return;
 
@@ -142,38 +94,25 @@ function handleWallEdit(cell) {
   const isDestinationCell =
     cell.row === destinationCell.row && cell.col === destinationCell.col;
 
-  // On protège la cellule du cercle et sa destination.
   if (isCircleCell || isDestinationCell) return;
 
-  const wasCircleMoving = circleIsMoving;
+  const wasCircleMoving = circleAnimator.stop();
 
-  if (wasCircleMoving) {
-    if (activeCircleTween !== null) {
-      tweens.delete(activeCircleTween);
-      activeCircleTween = null;
-    }
-
-    circleCell = circlePositionCell;
-    circleIsMoving = false;
-  }
-
-  // La cellule était vivante : elle devient un mur.
   automaton.switchState(cell.row, cell.col);
-
-  // Le flot doit être recalculé en tenant compte du nouveau mur.
   automaton.flowFieldTo(destinationCell.row, destinationCell.col);
 
   const isCircleAtDestination =
-    circleCell.row === destinationCell.row &&
-    circleCell.col === destinationCell.col;
+    circleAnimator.currentCell.row === destinationCell.row &&
+    circleAnimator.currentCell.col === destinationCell.col;
 
   destinationIsReachable =
     isCircleAtDestination ||
-    automaton.flowMap[circleCell.row][circleCell.col] !== false;
+    automaton.flowMap[circleAnimator.currentCell.row][
+      circleAnimator.currentCell.col
+    ] !== false;
 
   if (wasCircleMoving && destinationIsReachable) {
-    circleIsMoving = true;
-    moveCircleAlongFlow();
+    circleAnimator.moveAlongFlow(destinationCell);
   }
 }
 
@@ -190,31 +129,33 @@ canvas.addEventListener("pointerdown", (event) => {
     return;
   }
 
-  if (circleIsMoving) return;
+  if (circleAnimator.isMoving) return;
   if (!automaton.isAlive(cell.row, cell.col)) return;
-
 
   destinationCell = cell;
   automaton.flowFieldTo(cell.row, cell.col);
 
   const isCurrentCell =
-    cell.row === circleCell.row && cell.col === circleCell.col;
+    cell.row === circleAnimator.currentCell.row &&
+    cell.col === circleAnimator.currentCell.col;
 
   if (isCurrentCell) {
     destinationIsReachable = true;
-    circleIsMoving = true;
-    moveCircleAlongFlow();
+    circleAnimator.moveAlongFlow(destinationCell);
     return;
   }
 
-  if (automaton.flowMap[circleCell.row][circleCell.col] === false) {
+  if (
+    automaton.flowMap[circleAnimator.currentCell.row][
+      circleAnimator.currentCell.col
+    ] === false
+  ) {
     destinationIsReachable = false;
     return;
   }
 
   destinationIsReachable = true;
-  circleIsMoving = true;
-  moveCircleAlongFlow();
+  circleAnimator.moveAlongFlow(destinationCell);
 });
 
 //personalisation qunad clic R ca refresh le terrain
