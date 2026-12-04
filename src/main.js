@@ -1,9 +1,9 @@
 import "./style.css";
-import AutomatonWithPathfinding from "./class/AutomatonWithPathfinding.js";
 import AutomatonRenderer2D from "./class/AutomatonRenderer2D.js";
 import Circle from "./class/Circle.js";
 import Vector2D from "./class/Vector2D.js";
 import Tweens from "./class/Tweens.js";
+import createPlayableTerrain from "./createPlayableTerrain.js";
 
 const canvas = document.querySelector("#canvas");
 const ctx = canvas.getContext("2d");
@@ -16,45 +16,12 @@ const cols = Math.floor(canvas.clientWidth / cellSize);
 const startCell = { row: 0, col: 0 };
 const bottomRightCell = { row: rows - 1, col: cols - 1 };
 
-//les cellules qui sont vivantes du coup sont libres on pourra passer dessus
-//et cellules mortes font etre comme des murs et on pourra pas passer dessus
-const automaton = new AutomatonWithPathfinding({
+const automaton = createPlayableTerrain({
   rows,
   cols,
-  birth: [6, 7, 8],
-  survival: [3, 4, 5, 6, 7, 8],
+  startCell,
+  destinationCell: bottomRightCell,
 });
-
-function generateTerrain() {
-  automaton.randomize(0.55);
-
-  for (let generation = 0; generation < 8; generation++) {
-    automaton.applyRule();
-  }
-}
-
-let pathBetweenCornersExists = false;
-
-while (!pathBetweenCornersExists) {
-  generateTerrain();
-
-  const startIsFree = automaton.isAlive(startCell.row, startCell.col);
-  const destinationIsFree = automaton.isAlive(
-    bottomRightCell.row,
-    bottomRightCell.col,
-  );
-
-  if (!startIsFree || !destinationIsFree) continue;
-
-  automaton.flowFieldTo(bottomRightCell.row, bottomRightCell.col);
-
-  const sameCell =
-    startCell.row === bottomRightCell.row &&
-    startCell.col === bottomRightCell.col;
-
-  pathBetweenCornersExists =
-    sameCell || automaton.flowMap[startCell.row][startCell.col] !== false;
-}
 
 function cellToCanvasPosition({ row, col }) {
   return new Vector2D({
