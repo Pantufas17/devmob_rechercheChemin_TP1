@@ -65,7 +65,6 @@ const renderer = new AutomatonRenderer2D({
 let destinationCell = bottomRightCell;
 let destinationIsReachable = true;
 
-
 function drawScene() {
   renderer.redraw();
   if (destinationCell !== null && destinationIsReachable) {
@@ -73,13 +72,19 @@ function drawScene() {
   }
 
   if (destinationCell !== null) {
-    ctx.fillStyle = destinationIsReachable ? "#ff4fd8" : "ff426d";
+    const destinationColor = destinationIsReachable ? "#ff4fd8" : "#ff426d";
+
+    ctx.save();
+    ctx.fillStyle = destinationColor;
+    ctx.shadowColor = destinationColor;
+    ctx.shadowBlur = cellSize * 0.35;
     ctx.fillRect(
       destinationCell.col * cellSize,
       destinationCell.row * cellSize,
       cellSize,
       cellSize,
     );
+    ctx.restore();
   }
 
   circle.draw(ctx);
