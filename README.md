@@ -38,8 +38,8 @@ npm run build
 - maintenir Ctrl et cliquer avec le bouton gauche sur une cellule vivante pour la transformer en mur. La cellule du cercle et la destination ne peuvent pas être modifiées;
 - si un mur est ajouté pendant le trajet, le chemin est recalculé; si la destination devient inaccessible, le cercle s’arrête;
 - appuyer sur R pour générer un nouveau terrain;
-- les flèches représentent le flot et indiquent les directions du chemin calculé;
-- une destination accessible est bleue; une destination inaccessible est rouge.
+- les flèches représentent le flot et indiquent les directions du chemin calculé.
+
 
 <!-- ## Technologies principales
 
