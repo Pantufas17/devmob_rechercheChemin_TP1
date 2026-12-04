@@ -21,9 +21,9 @@ export default function createPlayableTerrain({
     }
   }
 
-  let pathBetweenCornersExists = false;
+  const maxAttempts = 100;
 
-  while (!pathBetweenCornersExists) {
+  for (let attempt = 0; attempt < maxAttempts; attempt++) {
     generateTerrain();
 
     const startIsFree = automaton.isAlive(startCell.row, startCell.col);
@@ -40,10 +40,15 @@ export default function createPlayableTerrain({
       startCell.row === destinationCell.row &&
       startCell.col === destinationCell.col;
 
-    pathBetweenCornersExists =
-      sameCell ||
-      automaton.flowMap[startCell.row][startCell.col] !== false;
+    const pathExists =
+      sameCell || automaton.flowMap[startCell.row][startCell.col] !== false;
+
+    if (pathExists) return automaton;
   }
 
-  return automaton;
+  throw new Error(
+    `Unable to generate a playable terrain after ${maxAttempts} attempts.`,
+  );
+
+  
 }
